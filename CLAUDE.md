@@ -27,6 +27,7 @@ src/
     session_notetaker/
       __init__.py                 # exports GreyhawkSession
       session.py                  # GreyhawkSession class + all recording logic
+      discord_poster.py           # Discord REST poster (threads, 2000-char splitting)
       __main__.py                 # CLI argument parsing
     image_analysis/
       __init__.py
@@ -84,6 +85,8 @@ OCI_API_KEY=...             # session notetaker LLM
 OCI_OPENAI_BASE_URL=...
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_CHANNEL=#campaign-notes
+DISCORD_TOKEN=...          # bot token; session notetaker
+DISCORD_CHANNEL_ID=...     # numeric ID of #campaign-notes in the GameDay server
 OPENAI_API_KEY=...          # image analysis only
 ```
 
@@ -100,10 +103,11 @@ python bin/record_session
 - Listens on the microphone; records 30-second chunks
 - Transcribes each chunk with local Whisper in real-time
 - Appends timestamped entries to `data/sessions/<YYYY-MM-DD>/transcript.txt`
-- Every 2 minutes, generates a brief Duke Mockingbird update and posts it to Slack
-- Press Ctrl+C to stop; generates both a structured `summary.md` and a final Duke Mockingbird post to Slack
+- Every 2 minutes, generates a brief Duke Mockingbird update and posts it to Slack and Discord
+- Press Ctrl+C to stop; generates both a structured `summary.md` and a final Duke Mockingbird post to Slack and Discord
+- Each destination is optional: missing credentials disable it with a warning, and one failing never blocks the other
 
-**Post a past session to Slack:**
+**Post a past session to Slack and Discord:**
 
 ```bash
 python bin/record_session --post [YYYY-MM-DD]
@@ -117,7 +121,9 @@ Posts the session's `summary.md` (or generates a Duke Mockingbird summary from t
 
 - `recorder` — audio capture + Whisper transcription → `transcript.txt` (fsync on each chunk)
 - `summary` — reads new transcript lines every 2 min, generates a Duke Mockingbird update, writes to `updates.jsonl` and queues for Slack
-- `slack` — drains an in-process `queue.Queue`, posts each item to Slack via `slack_sdk`
+- `poster` — drains an in-process `queue.Queue`, posts each item to Slack (`slack_sdk`) and Discord (`discord_poster.py`, plain REST — no gateway connection)
+
+Both destinations thread each session under one root message (`🎲 Session notes — <date>`); the thread IDs persist in `slack_thread.json` / `discord_thread.json` in the session dir so a restarted recording keeps posting into the same thread. Discord messages are capped at 2000 chars, so long summaries are split at paragraph breaks, and Slack-style `*bold*` is converted to Discord's `**bold**`.
 
 Events are written to `data/sessions/<date>/updates.jsonl` (one JSON object per line: `{type, timestamp, content}`) as a durable log. Event types: `session_start`, `periodic_update`, `session_complete`.
 

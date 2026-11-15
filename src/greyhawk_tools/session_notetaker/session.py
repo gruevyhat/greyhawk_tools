@@ -19,6 +19,7 @@ from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
 
 from ..characters import load_party
+from .discord_poster import DiscordPoster
 from ..paths import session_dir
 
 load_dotenv()
@@ -48,13 +49,32 @@ class GreyhawkSession:
         self.session_date = datetime.now().strftime("%Y-%m-%d")
         self.session_dir = session_dir(self.session_date)
         self.session_dir.mkdir(parents=True, exist_ok=True)
+
+        discord_token = os.getenv("DISCORD_TOKEN")
+        self.discord_channel = os.getenv("DISCORD_CHANNEL_ID")
+        self.discord = (
+            DiscordPoster(discord_token, self.discord_channel,
+                          self.session_dir / "discord_thread.json", self.session_date)
+            if discord_token and self.discord_channel else None
+        )
+        if not self.discord:
+            print("[!] DISCORD_TOKEN/DISCORD_CHANNEL_ID not set — Discord posting disabled", flush=True)
         self.transcript_file = self.session_dir / "transcript.txt"
         self.summary_file = self.session_dir / "summary.md"
         self.updates_file = self.session_dir / "updates.jsonl"
+        self.slack_thread_file = self.session_dir / "slack_thread.json"
+        self.slack_thread_ts = None
+        if self.slack_thread_file.exists():
+            try:
+                saved = json.loads(self.slack_thread_file.read_text())
+                if saved.get("channel") == self.slack_channel:
+                    self.slack_thread_ts = saved["ts"]
+            except (OSError, ValueError, KeyError):
+                pass
 
         self.stop_event = threading.Event()
         self.write_lock = threading.Lock()
-        self.slack_queue: queue.Queue = queue.Queue()
+        self.post_queue: queue.Queue = queue.Queue()
         self.transcript_line_position = 0
 
         signal.signal(signal.SIGINT, self._shutdown_handler)
@@ -89,8 +109,8 @@ class GreyhawkSession:
 
     # ── Events / durable log ──────────────────────────────────────────────────
 
-    def _emit_event(self, event_type: str, content: str, queue_for_slack: bool = True):
-        """Write an event to updates.jsonl and optionally queue it for Slack."""
+    def _emit_event(self, event_type: str, content: str, queue_for_post: bool = True):
+        """Write an event to updates.jsonl and optionally queue it for Slack/Discord."""
         event = {
             "type": event_type,
             "timestamp": datetime.now().isoformat(),
@@ -100,8 +120,8 @@ class GreyhawkSession:
             f.write(json.dumps(event) + "\n")
             f.flush()
             os.fsync(f.fileno())
-        if queue_for_slack:
-            self.slack_queue.put(content)
+        if queue_for_post:
+            self.post_queue.put(content)
 
     # ── Slack ─────────────────────────────────────────────────────────────────
 
@@ -109,9 +129,36 @@ class GreyhawkSession:
         if not self.slack:
             return
         try:
-            self.slack.chat_postMessage(channel=self.slack_channel, text=text)
+            if not self.slack_thread_ts:
+                root = self.slack.chat_postMessage(
+                    channel=self.slack_channel,
+                    text=f"🎲 Session notes — {self.session_date}",
+                )
+                self.slack_thread_ts = root["ts"]
+                self.slack_thread_file.write_text(json.dumps({
+                    "channel": self.slack_channel, "ts": self.slack_thread_ts,
+                }))
+            self.slack.chat_postMessage(
+                channel=self.slack_channel, text=text,
+                thread_ts=self.slack_thread_ts,
+            )
         except SlackApiError as e:
             print(f"[!] Slack error: {e.response['error']}", flush=True)
+
+    # ── Discord ───────────────────────────────────────────────────────────────
+
+    def _post_to_discord(self, text: str):
+        if not self.discord:
+            return
+        try:
+            self.discord.post(text)
+        except Exception as e:
+            print(f"[!] Discord error: {e}", flush=True)
+
+    def _broadcast(self, text: str):
+        """Post to every configured destination; one failing never blocks the other."""
+        self._post_to_slack(text)
+        self._post_to_discord(text)
 
     # ── LLM ──────────────────────────────────────────────────────────────────
 
@@ -262,13 +309,13 @@ Be concise but capture the essence.""",
                         self._emit_event("periodic_update", f"📊 [{ts}] {summary}")
                 last = time.time()
 
-    def _slack_thread(self):
-        """Drain the slack_queue and post each item. Exits on None sentinel."""
+    def _poster_thread(self):
+        """Drain the post_queue and post each item. Exits on None sentinel."""
         while True:
-            text = self.slack_queue.get()
+            text = self.post_queue.get()
             if text is None:
                 break
-            self._post_to_slack(text)
+            self._broadcast(text)
 
     # ── Entry points ──────────────────────────────────────────────────────────
 
@@ -287,11 +334,11 @@ Be concise but capture the essence.""",
 
         recorder = threading.Thread(target=self._recorder_thread, name="recorder", daemon=True)
         summarizer = threading.Thread(target=self._summary_thread, name="summary", daemon=True)
-        slacker = threading.Thread(target=self._slack_thread, name="slack", daemon=True)
+        poster = threading.Thread(target=self._poster_thread, name="poster", daemon=True)
 
         recorder.start()
         summarizer.start()
-        slacker.start()
+        poster.start()
 
         self.stop_event.wait()
         recorder.join(timeout=90)
@@ -311,25 +358,25 @@ Be concise but capture the essence.""",
                 print("[*] Generating Duke Mockingbird final post...", flush=True)
                 duke = self._final_summary_duke(full_transcript)
                 if duke:
-                    # Write to durable log but post directly — the slack_thread
+                    # Write to durable log but post directly — the poster thread
                     # is keyed to stop_event so it may exit before the queue
                     # is drained; posting directly guarantees delivery.
                     self._emit_event(
                         "session_complete",
                         f"✅ *Session Complete*\n\n{duke}",
-                        queue_for_slack=False,
+                        queue_for_post=False,
                     )
-                    self._post_to_slack(f"✅ *Session Complete*\n\n{duke}")
+                    self._broadcast(f"✅ *Session Complete*\n\n{duke}")
 
-        self.slack_queue.put(None)
-        slacker.join(timeout=10)
+        self.post_queue.put(None)
+        poster.join(timeout=30)
 
         print(f"\n[✓] Transcript: {self.transcript_file}")
         print(f"[✓] Summary:    {self.summary_file}")
         print(f"[✓] Updates:    {self.updates_file}")
 
     def post(self, date: str = None):
-        """Post a past session's summary to Slack."""
+        """Post a past session's summary to Slack and Discord."""
         target_date = date or self.session_date
         past_dir = session_dir(target_date)
         summary_file = past_dir / "summary.md"
@@ -357,5 +404,6 @@ Be concise but capture the essence.""",
             print(f"[!] No transcript or summary found for {target_date}", file=sys.stderr)
             sys.exit(1)
 
-        self._post_to_slack(f"📜 *Session Notes — {target_date}*\n\n{content}")
-        print(f"[✓] Posted to {self.slack_channel}", flush=True)
+        self._broadcast(f"📜 *Session Notes — {target_date}*\n\n{content}")
+        destinations = [d for d, on in (("Slack", self.slack), ("Discord", self.discord)) if on]
+        print(f"[✓] Posted to {', '.join(destinations) or 'nowhere (no destinations configured)'}", flush=True)
