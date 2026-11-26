@@ -1,0 +1,171 @@
+{
+  "lineup_scale": "group/lineup.png: 1672x940, feet at y=833, 100 px per foot",
+  "style_reference": {
+    "zombie_battle": "style/zombie_battle.jpg"
+  },
+  "group": {
+    "lineup": "group/lineup.png",
+    "lineup_suspects": "group/lineup-suspects.png",
+    "lineup_undergarments_OUTDATED": "group/lineup-undergarments-OUTDATED.png",
+    "group_battle": "group/group_battle.jpg"
+  },
+  "characters": {
+    "serethe": {
+      "name": "Serethe \"Se\" Skarsdotr",
+      "player": "gruevyhat",
+      "height": "7'3\"",
+      "in_lineup": true,
+      "look": "7'3\" female Goliath paladin-sorcerer of cloud-giant ancestry, the tallest of the party: blue-grey skin with faint pale markings, pale icy eyes, long LOOSE silver-white hair (no braids), broad muscular shoulders, powerful arms and thighs, belted waist, ample bust, normal-sized head. Dark bronze-edged REAL plate armor over chainmail (articulated plates, not 'metal skin') with faint ember-glowing seams and thin smoke wisps, deep-blue cloak, a huge two-handed greatsword. Stern, stone-faced.",
+      "notes": [
+        "Most-revised character. The approved face is the one in lineup.png; use crops/serethe.png as the face reference.",
+        "Models drift toward a gaunt or masculine face and toward 'metal skin' armor — call both out explicitly.",
+        "extra/serethe-zombie-crop.png is the original zombie-battle look; extra/serethe-undies-crop.png shows body proportions."
+      ],
+      "files": {
+        "model_sheet": "sheets/serethe.png",
+        "lineup_crop": "crops/serethe.png",
+        "original_portrait": "portraits/original/serethe.jpg",
+        "extra": [
+          "extra/serethe-zombie-crop.png",
+          "extra/serethe-face-ref.jpg",
+          "extra/serethe-undies-crop.png"
+        ]
+      }
+    },
+    "talon": {
+      "name": "Talon Aldric",
+      "player": "TalonAldric",
+      "height": "6'0\"",
+      "in_lineup": true,
+      "look": "6'0\" human paladin, athletic: straight black hair over the brow, serious dark eyes, clean-shaven. Polished silver-and-gold plate with a gold star on the chest, very fine deep-blue cloak with gold embroidery and crimson lining that billows slightly, straight longsword.",
+      "notes": [
+        "Plays it heroic and a little smug."
+      ],
+      "files": {
+        "model_sheet": "sheets/talon.png",
+        "lineup_crop": "crops/talon.png",
+        "original_portrait": "portraits/original/talon.jpg"
+      }
+    },
+    "burtha": {
+      "name": "Burtha Smith",
+      "player": "BruthaGunz",
+      "height": "5'11\"",
+      "in_lineup": true,
+      "look": "5'11\" sturdy orc woman fighter: grey-green skin, pointed ears, small lower tusks, strong rounded face, dark cornrow braids gathered back, feminine athletic build. Dark studded leather armor (no metal plates), TWO shortswords, one at each hip.",
+      "notes": [
+        "Keep her face from the model sheet: not narrow, not bulbous; body feminine, not masculine.",
+        "Running gag: heart-eyes for Serethe."
+      ],
+      "files": {
+        "model_sheet": "sheets/burtha.png",
+        "lineup_crop": "crops/burtha.png",
+        "original_portrait": "portraits/original/burtha.jpg"
+      }
+    },
+    "finn": {
+      "name": "Finn Barrellor",
+      "player": "Duke_Mockingbird (dukemockingbird)",
+      "height": "5'11\"",
+      "in_lineup": true,
+      "look": "5'11\" young human wizard (early twenties), slim scholar's frame — not broad — youthful clean-shaven face, shoulder-length wavy strawberry-blond hair. Brown hooded cloak with orange embroidered trim and a round bronze open-book clasp, fine dark tunic and trousers, polished black knee boots, gnarled wooden quarterstaff, spellbook on a shoulder strap. Familiar: a small burrowing owl (sandy-brown, white spots, no ear tufts, yellow eyes) on his left shoulder.",
+      "notes": [
+        "Redesigned 2026-11-16 from Duke's notes and portrait #8 (Duke's final pick was #4).",
+        "A bit vain about his clothes; a lightweight drinker (portraits/finn-7).",
+        "Faith: Boccob. No sun emblem — that read as paladin."
+      ],
+      "files": {
+        "model_sheet": "sheets/finn.png",
+        "lineup_crop": "crops/finn.png",
+        "original_portrait": "portraits/original/finn.jpg",
+        "portrait_set": [
+          "portraits/finn/finn-1.png",
+          "portraits/finn/finn-2.png",
+          "portraits/finn/finn-3.png",
+          "portraits/finn/finn-4.png",
+          "portraits/finn/finn-5.png",
+          "portraits/finn/finn-6.png",
+          "portraits/finn/finn-7.png",
+          "portraits/finn/finn-8.png"
+        ],
+        "portrait_contact_sheet": "portraits/finn/contact.jpg",
+        "extra": [
+          "extra/finn-duke-reference.png"
+        ]
+      }
+    },
+    "eddwarn": {
+      "name": "Eddwarn Celas",
+      "player": "James_Bonnell",
+      "height": "5'10\"",
+      "in_lineup": true,
+      "look": "5'10\" 20-year-old half-elf druid-rogue: lean, wiry archer's build (STR 10), youthful clean-shaven, mostly human face, ears only modestly pointed, tousled curly golden-blond hair. Dark brown leather armor over a moss-green tunic, dark green hooded cloak with a bronze tree-of-life clasp, knee boots, wooden quarterstaff, long dark recurve bow and quiver on his back, rapier at his left hip, leather-bound book. Pet: a sleek brown-and-cream ferret (non-combat).",
+      "notes": [
+        "Redesigned 2026-11-16 from James's notes; his pick is portrait #6 (also liked #4; liked the tree clasp in #3/#7).",
+        "He grew up in the same village as Burtha. Body type modelled on an archery YouTuber — describe it in words, no photo refs.",
+        "Portrait #8 reads 'stoned' — avoid that expression."
+      ],
+      "files": {
+        "model_sheet": "sheets/eddwarn.png",
+        "lineup_crop": "crops/eddwarn.png",
+        "original_portrait": "portraits/original/eddwarn.jpg",
+        "portrait_set": [
+          "portraits/eddwarn/eddwarn-1.png",
+          "portraits/eddwarn/eddwarn-2.png",
+          "portraits/eddwarn/eddwarn-3.png",
+          "portraits/eddwarn/eddwarn-4.png",
+          "portraits/eddwarn/eddwarn-5.png",
+          "portraits/eddwarn/eddwarn-6.png",
+          "portraits/eddwarn/eddwarn-7.png",
+          "portraits/eddwarn/eddwarn-8.png"
+        ],
+        "portrait_contact_sheet": "portraits/eddwarn/contact.jpg"
+      }
+    },
+    "halden": {
+      "name": "Halden Lorithan",
+      "player": "DamonSalatore",
+      "height": "5'9\"",
+      "in_lineup": true,
+      "look": "5'9\" young human cleric, average build: short dark-brown hair, gentle handsome face, clean-shaven. Polished steel plate with gold trim under a cream tabard with a gold sun-star, flanged mace.",
+      "notes": [
+        "Per the table: his god is Delleb (knowledge; symbol a phoenix-feather quill or open book) — the sun-star on the current sheet is not accurate yet.",
+        "Keep him dignified; models make him goofy when asked for embarrassment."
+      ],
+      "files": {
+        "model_sheet": "sheets/halden.png",
+        "lineup_crop": "crops/halden.png",
+        "original_portrait": "portraits/original/halden.jpg"
+      }
+    },
+    "wimble": {
+      "name": "Wimble Scheppen",
+      "player": "Iamheck",
+      "height": "3'4\"",
+      "in_lineup": true,
+      "look": "3'4\" adult forest gnome warlock, realistic gnome proportions: fluffy white hair and short beard, big bright blue eyes, long pointed ears, cheerful grin, red-brown cap, brown leather coat with glowing orange rune patches, very fancy gnome-sized recurve bow of carved dark wood with brass filigree.",
+      "notes": [
+        "No magic smoke or glow trails other than the coat runes."
+      ],
+      "files": {
+        "model_sheet": "sheets/wimble.png",
+        "lineup_crop": "crops/wimble.png",
+        "original_portrait": "portraits/original/wimble.jpg"
+      }
+    },
+    "ulfaerr": {
+      "name": "Ulfraerr",
+      "player": "gruevyhat",
+      "height": "6'2\"",
+      "in_lineup": false,
+      "look": "6'2\" human barbarian-warlock, tall and broad: dark beard, wolf-pelt hood with the wolf's head over his own, heavy fur cloak, leather and hide armor, pentacle medallion, dragon-headed polearm crackling with faint purple lightning.",
+      "notes": [
+        "Removed from the party lineups at the player's request; model sheet only."
+      ],
+      "files": {
+        "model_sheet": "sheets/ulfaerr.png",
+        "original_portrait": "portraits/original/ulfaerr.jpg"
+      }
+    }
+  }
+}

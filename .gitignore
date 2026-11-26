@@ -26,3 +26,14 @@ build/
 # Audio scratch files
 *.wav
 *.mp3
+
+# Character media kit — the copied images (~80 MB) and zip are rebuilt by
+# data/media-kit/tools/build_kit.py; the script, README and characters.json are tracked.
+data/media-kit/sheets/
+data/media-kit/crops/
+data/media-kit/group/
+data/media-kit/portraits/
+data/media-kit/style/
+data/media-kit/extra/
+data/greyhawk-media-kit.zip
+__pycache__/
